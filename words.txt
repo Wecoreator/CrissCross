@@ -1,0 +1,4 @@
+PYTHON;A programming language;A type of snake
+APPLE;A fruit;A technology company
+TABLE;A piece of furniture;An arrangement of data
+TIGER;A large wild cat;A striped animal
