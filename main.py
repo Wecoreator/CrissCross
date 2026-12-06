@@ -1,11 +1,14 @@
 import os.path
 from plistlib import InvalidFileException
+import random
 from typing import List
 
+EMPTY_CELL = "■"
 
 def welcome():
     print("Welcome to CrissCross!")
-    word_file = input("Please enter the words file as txt: ")
+    #TODO: word_file = input("Please enter the words file as txt: ")
+    word_file = "words.txt"
 
     if not os.path.isfile(word_file):
         print(f"The input {word_file} is not a file")
@@ -25,12 +28,50 @@ def read_file(word_file):
                 print("Each line needs at least the word and a clue!")
                 raise InvalidFileException
 
-            dict = {
+            dic = {
                 "word": split[0],
                 "clues": split[1:]
             }
-            output.append(dict)
+            output.append(dic)
     return output
+
+
+def select_clues(lines):
+    output = []
+    for line in lines:
+        clues = line.get("clues")
+        selected = clues[random.randint(0, len(clues)-1)]
+        line["clues"] = selected
+        output.append(line)
+    return output
+
+
+def create_grid(size_x, size_y):
+    grid = []
+    for y in range(size_y):
+        row = []
+        for x in range(size_x):
+            row.append(EMPTY_CELL)
+        grid.append(row)
+    return grid
+
+
+def display_grid(grid):
+    for row in grid:
+        for cell in row:
+            # without end=" " it would use new line as end
+            print(cell, end=" ")
+        # new line
+        print()
+
+
+def _sort_list(dic):
+    return len(dic["word"])
+
+
+def place_words(lines_selected):
+    for line in lines_selected:
+        pass
 
 
 
@@ -38,6 +79,10 @@ def read_file(word_file):
 def main():
     word_file = welcome()
     lines = read_file(word_file)
+    lines_selected = select_clues(lines)
+    lines_selected.sort(key=_sort_list, reverse=True)
+    grid = create_grid(100, 100)
+    place_words(lines_selected)
 
 
 if __name__ == "__main__":
