@@ -5,6 +5,7 @@ from typing import List
 
 EMPTY_CELL = "■"
 GRID = []
+PLACED_WORDS = {}
 
 def welcome():
     print("Welcome to CrissCross!")
@@ -74,16 +75,173 @@ def place_words(lines_selected):
     first_word = lines_selected[0].get("word")
     pos_x = size_x // 2 - len(first_word) // 2
     pos_y = size_y // 2
-    place_word(first_word, pos_x, pos_y, horizontal=False)
+    place_word(first_word, pos_x, pos_y, horizontal=True)
+    lines_selected.remove(lines_selected[0])
+
+    placed_word = first_word
+
+    # just do 5 rounds or until list empty. if nothing can be placed after 5 runs, report back errors.
+    # Not optimal but simple and should get the job done
+    for j in range(100):
+        previous_length = len(lines_selected)
+
+        for line in lines_selected.copy():
+            intersections = find_intersections(placed_word, line.get("word"))
+            # check if not empty
+            random.shuffle(intersections)
+
+            for intersect_pos, intersect_target_pos in intersections:
+                new_x, new_y, horizontal = calculate_positions(placed_word, intersect_pos, intersect_target_pos)
+
+                if can_place_word(line.get("word"), new_x, new_y, horizontal):
+                    place_word(line.get("word"), new_x, new_y, horizontal)
+                    lines_selected.remove(line)
+                    break
+
+        if not lines_selected:
+            break
+
+        #stop when no progress made
+        if len(lines_selected) == previous_length:
+            break
 
 
-def place_word(word, pos_x, pos_y, horizontal: bool):
+def place_word(word, pos_x, pos_y, horizontal):
+    for i in range(len(word)):
+        if horizontal:
+            GRID[pos_y][pos_x + i] = word[i]
+        else:
+            GRID[pos_y + i][pos_x] = word[i]
+
+    PLACED_WORDS[word] = {
+        "x": pos_x,
+        "y": pos_y,
+        "horizontal": horizontal
+    }
+
+
+def find_intersections(word, word_target):
+    # returns intersection positions in format [(pos_word, pos_word_target)]
+    intersections = []
+    for i in range(len(word)):
+        for j in range(len(word_target)):
+            if word[i] == word_target[j]:
+                intersections.append((i, j))
+    return intersections
+
+
+def calculate_positions(placed_word_str, intersect_placed_word, intersect_new_word):
+    placed_word = PLACED_WORDS[placed_word_str]
+    x = placed_word["x"]
+    y = placed_word["y"]
+
+    if placed_word["horizontal"]:
+        new_x = x + intersect_placed_word
+        new_y = y - intersect_new_word
+        horizontal = False
+    else:
+        new_x = x - intersect_new_word
+        new_y = y + intersect_placed_word
+        horizontal = True
+
+    return new_x, new_y, horizontal
+
+
+def is_empty(pos_x, pos_y):
+    size_x = len(GRID[0])
+    size_y = len(GRID)
+
+    # Positions outside the grid count as empty
+    if pos_x < 0 or pos_x >= size_x:
+        return True
+    if pos_y < 0 or pos_y >= size_y:
+        return True
+
+    return GRID[pos_y][pos_x] == EMPTY_CELL
+
+
+def can_place_word(word, pos_x, pos_y, horizontal: bool):
+    size_x = len(GRID[0])
+    size_y = len(GRID)
+
+    # Check minimum word length
+    if len(word) < 2:
+        return False
+
+    # Check starting position
+    if pos_x < 0 or pos_x >= size_x:
+        return False
+    if pos_y < 0 or pos_y >= size_y:
+        return False
+
+    # Chekc if word fits into grid
+    if horizontal:
+        if pos_x + len(word) > size_x:
+            return False
+    else:
+        if pos_y + len(word) > size_y:
+            return False
+
+    # Check if start and end of word are free
+    if horizontal:
+        if not is_empty(pos_x - 1, pos_y):
+            return False
+        if not is_empty(pos_x + len(word), pos_y):
+            return False
+    else:
+        if not is_empty(pos_x, pos_y - 1):
+            return False
+        if not is_empty(pos_x, pos_y + len(word)):
+            return False
+
+    intersections = 0
+    new_letters = 0
+
     for c in word:
-        GRID[pos_y][pos_x] = c
+        cell = GRID[pos_y][pos_x]
+
+        if cell == EMPTY_CELL:
+            # Check neighbour cells
+            if horizontal:
+                if not is_empty(pos_x, pos_y - 1):
+                    return False
+                if not is_empty(pos_x, pos_y + 1):
+                    return False
+            else:
+                if not is_empty(pos_x - 1, pos_y):
+                    return False
+                if not is_empty(pos_x + 1, pos_y):
+                    return False
+
+            new_letters += 1
+
+        elif cell == c:
+            # Prevent overlap in same direction
+            if horizontal:
+                if not is_empty(pos_x - 1, pos_y):
+                    return False
+                if not is_empty(pos_x + 1, pos_y):
+                    return False
+            else:
+                if not is_empty(pos_x, pos_y - 1):
+                    return False
+                if not is_empty(pos_x, pos_y + 1):
+                    return False
+
+            intersections += 1
+
+        else:
+            # Letters do not match
+            return False
+
         if horizontal:
             pos_x += 1
         else:
             pos_y += 1
+
+    # Word needs an intersection and new letters
+    return intersections > 0 and new_letters > 0
+
 
 def main():
     create_grid(20, 20)
@@ -94,6 +252,7 @@ def main():
     lines_selected.sort(key=_sort_list, reverse=True)
     place_words(lines_selected)
     display_grid()
+    print(find_intersections("PYTHON", "INTEGER"))
 
 
 if __name__ == "__main__":

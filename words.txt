@@ -2,3 +2,23 @@ APPLE;A fruit;A technology company
 TABLE;A piece of furniture;An arrangement of data
 TIGER;A large wild cat;A striped animal
 PYTHON;A programming language;A type of snake
+ELEPHANT;A large animal with a trunk;The largest land animal;An animal with tusks
+COMPUTER;An electronic device;A machine that processes data;A device used for programming
+MOUNTAIN;A high natural landform;A place for climbing;A geographical feature with a summit
+GUITAR;A musical instrument;An instrument with strings;An instrument commonly used in rock music
+PLANET;A celestial body orbiting a star;Earth is one;An object in the solar system
+ORANGE;A citrus fruit;A color between red and yellow;A fruit rich in vitamin C
+WINDOW;An opening in a wall;A source of natural light indoors;A rectangular area on a computer screen
+KEYBOARD;A computer input device;A collection of keys;A device used for typing
+LIBRARY;A place containing books;A place for borrowing literature;A collection of reusable code
+NETWORK;A system of connected devices;A group of interconnected nodes;A system for sharing information
+OCEAN;A large body of salt water;The Pacific is one;A habitat for marine animals
+FLOWER;The reproductive part of a plant;A common gift on romantic occasions;A rose is one
+FOREST;An area covered with trees;A habitat for woodland animals;A large wooded area
+PENCIL;A writing instrument;An object containing graphite;A tool used for sketching
+BICYCLE;A vehicle with two wheels;A form of pedal-powered transport;A vehicle commonly used by cyclists
+MATRIX;A rectangular arrangement of values;A two-dimensional data structure;An arrangement of rows and columns
+INTEGER;A whole number;A numeric data type;A number without a fractional part
+ALGORITHM;A sequence of problem-solving steps;A procedure for performing a calculation;A set of instructions for solving a problem
+NOTEBOOK;A collection of blank or lined pages;An object used for taking notes;A portable computer
+DICTIONARY;A collection of word definitions;A Python key-value data structure;A reference book for vocabulary
