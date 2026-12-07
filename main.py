@@ -4,6 +4,7 @@ import random
 from typing import List
 
 EMPTY_CELL = "■"
+GRID = []
 
 def welcome():
     print("Welcome to CrissCross!")
@@ -47,17 +48,15 @@ def select_clues(lines):
 
 
 def create_grid(size_x, size_y):
-    grid = []
     for y in range(size_y):
         row = []
         for x in range(size_x):
             row.append(EMPTY_CELL)
-        grid.append(row)
-    return grid
+        GRID.append(row)
 
 
-def display_grid(grid):
-    for row in grid:
+def display_grid():
+    for row in GRID:
         for cell in row:
             # without end=" " it would use new line as end
             print(cell, end=" ")
@@ -70,19 +69,31 @@ def _sort_list(dic):
 
 
 def place_words(lines_selected):
-    for line in lines_selected:
-        pass
+    size_y = len(GRID)
+    size_x = len(GRID[0])
+    first_word = lines_selected[0].get("word")
+    pos_x = size_x // 2 - len(first_word) // 2
+    pos_y = size_y // 2
+    place_word(first_word, pos_x, pos_y, horizontal=False)
 
 
-
+def place_word(word, pos_x, pos_y, horizontal: bool):
+    for c in word:
+        GRID[pos_y][pos_x] = c
+        if horizontal:
+            pos_x += 1
+        else:
+            pos_y += 1
 
 def main():
+    create_grid(20, 20)
+
     word_file = welcome()
     lines = read_file(word_file)
     lines_selected = select_clues(lines)
     lines_selected.sort(key=_sort_list, reverse=True)
-    grid = create_grid(100, 100)
     place_words(lines_selected)
+    display_grid()
 
 
 if __name__ == "__main__":

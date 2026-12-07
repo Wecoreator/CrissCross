@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Black">
+    <option name="sdkName" value="Python 3.14 (CrissCross)" />
+  </component>
+  <component name="GithubDefaultAccount">
+    <option name="defaultAccountId" value="675a52d0-80f4-4377-8805-6f457793ecbf" />
+  </component>
+  <component name="ProjectRootManager" version="2" project-jdk-name="Python 3.14 (CrissCross)" project-jdk-type="Python SDK" />
+</project>
