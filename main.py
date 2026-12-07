@@ -69,41 +69,56 @@ def _sort_list(dic):
     return len(dic["word"])
 
 
+def find_placement(word):
+    for placed_word in PLACED_WORDS:
+        intersections = find_intersections(placed_word, word)
+        random.shuffle(intersections)
+
+        for intersect_pos, intersect_target_pos in intersections:
+            new_x, new_y, horizontal = calculate_positions(placed_word, intersect_pos, intersect_target_pos)
+
+            if can_place_word(word, new_x, new_y, horizontal):
+                return new_x, new_y, horizontal
+
+    return None
+
+
 def place_words(lines_selected):
     size_y = len(GRID)
     size_x = len(GRID[0])
+
     first_word = lines_selected[0].get("word")
-    pos_x = size_x // 2 - len(first_word) // 2
+    pos_x = (size_x - len(first_word)) // 2
     pos_y = size_y // 2
+
     place_word(first_word, pos_x, pos_y, horizontal=True)
     lines_selected.remove(lines_selected[0])
 
-    placed_word = first_word
-
-    # just do 5 rounds or until list empty. if nothing can be placed after 5 runs, report back errors.
-    # Not optimal but simple and should get the job done
+    # Repeat until all words are placed or no progress is made
     for j in range(100):
         previous_length = len(lines_selected)
 
         for line in lines_selected.copy():
-            intersections = find_intersections(placed_word, line.get("word"))
-            # check if not empty
-            random.shuffle(intersections)
+            word = line.get("word")
+            position = find_placement(word)
 
-            for intersect_pos, intersect_target_pos in intersections:
-                new_x, new_y, horizontal = calculate_positions(placed_word, intersect_pos, intersect_target_pos)
+            # Check if valid position was found
+            if position is not None:
+                new_x, new_y, horizontal = position
 
-                if can_place_word(line.get("word"), new_x, new_y, horizontal):
-                    place_word(line.get("word"), new_x, new_y, horizontal)
-                    lines_selected.remove(line)
-                    break
+                place_word(word, new_x, new_y, horizontal)
+                lines_selected.remove(line)
 
         if not lines_selected:
             break
 
-        #stop when no progress made
+        # Stop when no progress made
         if len(lines_selected) == previous_length:
             break
+
+    # Report words that could not be placed
+    for line in lines_selected:
+        print("Could not place:", line.get("word"))
 
 
 def place_word(word, pos_x, pos_y, horizontal):
@@ -244,7 +259,7 @@ def can_place_word(word, pos_x, pos_y, horizontal: bool):
 
 
 def main():
-    create_grid(20, 20)
+    create_grid(25, 25)
 
     word_file = welcome()
     lines = read_file(word_file)
