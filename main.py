@@ -257,6 +257,27 @@ def can_place_word(word, pos_x, pos_y, horizontal: bool):
     return intersections > 0 and new_letters > 0
 
 
+def trim_grid():
+    # Find min_x, max_x, min_y, max_y
+    # Crop grid
+    # Update coordinates in PLACED_WORDS
+    pass
+
+
+def number_word():
+    pass
+
+
+def export_puzzle(file_name):
+    # Write blank grid and numbered clues
+    pass
+
+
+def export_solution(file_name):
+    # Write completed grid and answers
+    pass
+
+
 def main():
     create_grid(25, 25)
 
