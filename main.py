@@ -1,7 +1,6 @@
 import os.path
 from plistlib import InvalidFileException
 import random
-from typing import List
 
 EMPTY_CELL = "■"
 GRID = []
