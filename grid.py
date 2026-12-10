@@ -61,9 +61,6 @@ def trim_grid(grid, placed_words):
     min_y = min(y_positions)
     max_y = max(y_positions)
 
-    dim_x = max_x - min_x
-    dim_y = max_y - min_y
-
     NEW_GRID = []
 
     for y in range(min_y, max_y + 1):
