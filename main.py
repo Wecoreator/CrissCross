@@ -2,7 +2,8 @@ import os.path
 from plistlib import InvalidFileException
 import random
 
-EMPTY_CELL = "■"
+FILLABLE_CELL = "□"
+UNUSED_CELL =  "■"
 GRID = []
 PLACED_WORDS = {}
 
@@ -51,17 +52,18 @@ def create_grid(size_x, size_y):
     for y in range(size_y):
         row = []
         for x in range(size_x):
-            row.append(EMPTY_CELL)
+            row.append(UNUSED_CELL)
         GRID.append(row)
 
 
 def display_grid():
     for row in GRID:
         for cell in row:
-            # without end=" " it would use new line as end
-            print(cell, end=" ")
+            # without end=" " it would use new line as end. center(4) makes every cell occupy exactly four characters
+            print(cell.center(4), end="")
         # new line
         print()
+    print()
 
 
 def _sort_list(dic):
@@ -173,7 +175,7 @@ def is_empty(pos_x, pos_y):
     if pos_y < 0 or pos_y >= size_y:
         return True
 
-    return GRID[pos_y][pos_x] == EMPTY_CELL
+    return GRID[pos_y][pos_x] == UNUSED_CELL
 
 
 def can_place_word(word, pos_x, pos_y, horizontal: bool):
@@ -216,7 +218,7 @@ def can_place_word(word, pos_x, pos_y, horizontal: bool):
     for c in word:
         cell = GRID[pos_y][pos_x]
 
-        if cell == EMPTY_CELL:
+        if cell == UNUSED_CELL:
             # Check neighbour cells
             if horizontal:
                 if not is_empty(pos_x, pos_y - 1):
@@ -328,6 +330,19 @@ def number_words():
         prev_pos = position
 
 
+def hide_words():
+    for y in range(len(GRID)):
+        for x in range(len(GRID[y])):
+            if GRID[y][x] != UNUSED_CELL:
+                GRID[y][x] = FILLABLE_CELL
+
+    for word in PLACED_WORDS:
+        data = PLACED_WORDS[word]
+        x = data["x"]
+        y = data["y"]
+        number = data["number"]
+        #zfill places 0 before 0-9 to occupy 2 spaces
+        GRID[y][x] = str(number).zfill(2)
 
 
 def export_puzzle(file_name):
@@ -352,6 +367,8 @@ def main():
     trim_grid()
     display_grid()
     number_words()
+    hide_words()
+    display_grid()
 
 
 if __name__ == "__main__":
