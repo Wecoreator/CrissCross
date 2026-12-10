@@ -18,24 +18,67 @@ def welcome():
 
 def read_file(word_file):
     output = []
-    with open(word_file, "r") as file:
+    words = []
+    line_number = 0
+
+    with open(word_file, "r", encoding="utf-8") as file:
         for line in file:
-            # Remove \n at end
-            line = line.rstrip()
+            line_number += 1
+            line = line.strip()
+
+            # Skip empty lines
+            if not line:
+                continue
+
             # Format: Word;clue1;clue2;...
             split = line.split(";")
 
             if len(split) < 2:
-                print("Each line needs at least the word and a clue!")
-                raise ValueError
+                raise ValueError(f"Missing clue in line {line_number}")
+
+            word = split[0].strip().upper()
+
+            # Check minimum word length
+            if len(word) < 2:
+                raise ValueError(f"Word too short in line {line_number}")
+
+            # Check maximum word length
+            if len(word) > len(GRID[0]):
+                raise ValueError(f"Word too long in line {line_number}")
+
+            # Check if word contains only letters A-Z
+            for c in word:
+                if c not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+                    raise ValueError(f"Invalid word in line {line_number}")
+
+            # Check for duplicate words
+            if word in words:
+                raise ValueError(f"Duplicate word: {word}")
+
+            # Check clues
+            clues = []
+
+            for clue in split[1:]:
+                clue = clue.strip()
+
+                if not clue:
+                    raise ValueError(f"Empty clue in line {line_number}")
+
+                clues.append(clue)
 
             dic = {
-                "word": split[0],
-                "clues": split[1:]
+                "word": word,
+                "clues": clues
             }
-            output.append(dic)
-    return output
 
+            output.append(dic)
+            words.append(word)
+
+    # Check if file contains any words
+    if not output:
+        raise ValueError("The input file contains no words")
+
+    return output
 
 def select_clues(lines):
     output = []
@@ -294,8 +337,6 @@ def trim_grid():
     dim_x = max_x - min_x + 1
     dim_y = max_y - min_y + 1
 
-    print(dim_x, dim_y)
-
     NEW_GRID = []
 
     for y in range(min_y, max_y + 1):
@@ -378,10 +419,19 @@ def export_solution():
 
 
 def main():
-    create_grid(25, 25)
+    # size doesnt really matter since it will be trimmed down later
+    create_grid(1000, 1000)
 
     word_file = welcome()
-    lines = read_file(word_file)
+    try:
+        lines = read_file(word_file)
+    except ValueError as error:
+        print(f"Invalid input: {error}")
+        return
+    except OSError as error:
+        print(f"Could not read file: {error}")
+        return
+
     lines_selected = select_clues(lines)
     lines_selected.sort(key=_sort_list, reverse=True)
     place_words(lines_selected)
