@@ -1,5 +1,4 @@
 import os.path
-from plistlib import InvalidFileException
 import random
 
 FILLABLE_CELL = "□"
@@ -28,7 +27,7 @@ def read_file(word_file):
 
             if len(split) < 2:
                 print("Each line needs at least the word and a clue!")
-                raise InvalidFileException
+                raise ValueError
 
             dic = {
                 "word": split[0],
@@ -40,13 +39,16 @@ def read_file(word_file):
 
 def select_clues(lines):
     output = []
+
     for line in lines:
         clues = line.get("clues")
         selected = clues[random.randint(0, len(clues)-1)]
-        line["clues"] = selected
-        output.append(line)
-    return output
 
+        line["clue"] = selected
+
+        output.append(line)
+
+    return output
 
 def create_grid(size_x, size_y):
     for y in range(size_y):
@@ -56,14 +58,17 @@ def create_grid(size_x, size_y):
         GRID.append(row)
 
 
-def display_grid():
+def grid_to_string():
+    output = ""
+
     for row in GRID:
         for cell in row:
-            # without end=" " it would use new line as end. center(4) makes every cell occupy exactly four characters
-            print(cell.center(4), end="")
-        # new line
-        print()
-    print()
+            # center(4) makes every cell occupy exactly four characters
+            output += cell.center(4)
+
+        output += "\n"
+
+    return output
 
 
 def _sort_list(dic):
@@ -345,14 +350,20 @@ def hide_words():
         GRID[y][x] = str(number).zfill(2)
 
 
-def export_puzzle(file_name):
-    # Write blank grid and numbered clues
-    pass
+def get_number(item):
+    data = item[1]
+    return data["number"]
 
 
-def export_solution(file_name):
-    # Write completed grid and answers
-    pass
+def export_puzzle():
+    with open("puzzle.txt", "w", encoding="utf-8") as file:
+        file.write(grid_to_string())
+        for word, data in sorted(PLACED_WORDS.items(), key=get_number):
+            file.write(f"{data["number"]}: {data["clue"]}\n")
+
+def export_solution():
+    with open("solution.txt", "w", encoding="utf-8") as file:
+        file.write(grid_to_string())
 
 
 def main():
@@ -363,12 +374,14 @@ def main():
     lines_selected = select_clues(lines)
     lines_selected.sort(key=_sort_list, reverse=True)
     place_words(lines_selected)
-    display_grid()
     trim_grid()
-    display_grid()
+
+    export_solution()
+
     number_words()
     hide_words()
-    display_grid()
+    export_puzzle()
+    print(grid_to_string())
 
 
 if __name__ == "__main__":
