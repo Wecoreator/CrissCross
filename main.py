@@ -291,8 +291,8 @@ def trim_grid():
     min_y = min(y_positions)
     max_y = max(y_positions)
 
-    dim_x = max_x - min_x
-    dim_y = max_y - min_y
+    dim_x = max_x - min_x + 1
+    dim_y = max_y - min_y + 1
 
     print(dim_x, dim_y)
 
@@ -358,8 +358,19 @@ def get_number(item):
 def export_puzzle():
     with open("puzzle.txt", "w", encoding="utf-8") as file:
         file.write(grid_to_string())
-        for word, data in sorted(PLACED_WORDS.items(), key=get_number):
-            file.write(f"{data["number"]}: {data["clue"]}\n")
+
+        sorted_words = sorted(PLACED_WORDS.items(), key=get_number)
+
+        file.write("\nACROSS\n")
+        for word, data in sorted_words:
+            if data["horizontal"]:
+                file.write(f"{data['number']}: {data['clue']} ({len(word)})\n")
+
+        file.write("\nDOWN\n")
+        for word, data in sorted_words:
+            if not data["horizontal"]:
+                file.write(f"{data['number']}: {data['clue']} ({len(word)})\n")
+
 
 def export_solution():
     with open("solution.txt", "w", encoding="utf-8") as file:
