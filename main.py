@@ -307,8 +307,27 @@ def trim_grid():
         PLACED_WORDS[word]["y"] -= min_y
 
 
-def number_word():
-    pass
+def get_position(item):
+    data = item[1]
+    return data["y"], data["x"]
+
+
+def number_words():
+    sorted_words = sorted(PLACED_WORDS.items(), key=get_position)
+
+    num = 0
+    prev_pos = None
+
+    for word, data in sorted_words:
+        position = (data["y"], data["x"])
+
+        if position != prev_pos:
+            num+=1
+
+        data["number"] = num
+        prev_pos = position
+
+
 
 
 def export_puzzle(file_name):
@@ -332,6 +351,8 @@ def main():
     display_grid()
     trim_grid()
     display_grid()
+    number_words()
+
 
 if __name__ == "__main__":
     main()
