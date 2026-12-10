@@ -90,7 +90,7 @@ def place_words(lines_selected):
     pos_x = (size_x - len(first_word)) // 2
     pos_y = size_y // 2
 
-    place_word(first_word, pos_x, pos_y, horizontal=True)
+    place_word(first_word, pos_x, pos_y, horizontal=True, clue=lines_selected[0].get("clue"))
     lines_selected.remove(lines_selected[0])
 
     # Repeat until all words are placed or no progress is made
@@ -105,7 +105,7 @@ def place_words(lines_selected):
             if position is not None:
                 new_x, new_y, horizontal = position
 
-                place_word(word, new_x, new_y, horizontal)
+                place_word(word, new_x, new_y, horizontal, clue=line.get("clue"))
                 lines_selected.remove(line)
 
         if not lines_selected:
@@ -120,7 +120,7 @@ def place_words(lines_selected):
         print("Could not place:", line.get("word"))
 
 
-def place_word(word, pos_x, pos_y, horizontal):
+def place_word(word, pos_x, pos_y, horizontal, clue):
     for i in range(len(word)):
         if horizontal:
             GRID[pos_y][pos_x + i] = word[i]
@@ -130,7 +130,9 @@ def place_word(word, pos_x, pos_y, horizontal):
     PLACED_WORDS[word] = {
         "x": pos_x,
         "y": pos_y,
-        "horizontal": horizontal
+        "horizontal": horizontal,
+        "clue": clue,
+        "number": None # will be assigned later
     }
 
 
@@ -258,10 +260,51 @@ def can_place_word(word, pos_x, pos_y, horizontal: bool):
 
 
 def trim_grid():
+    global GRID
+
     # Find min_x, max_x, min_y, max_y
-    # Crop grid
-    # Update coordinates in PLACED_WORDS
-    pass
+    x_positions = []
+    y_positions = []
+
+    for word in PLACED_WORDS:
+        x = PLACED_WORDS[word]["x"]
+        y = PLACED_WORDS[word]["y"]
+
+        x_positions.append(x)
+        y_positions.append(y)
+
+        # Include the ending position of the word
+        if PLACED_WORDS[word]["horizontal"]:
+            x_positions.append(x + len(word) - 1)
+        else:
+            y_positions.append(y + len(word) - 1)
+
+    min_x = min(x_positions)
+    max_x = max(x_positions)
+    min_y = min(y_positions)
+    max_y = max(y_positions)
+
+    dim_x = max_x - min_x
+    dim_y = max_y - min_y
+
+    print(dim_x, dim_y)
+
+    NEW_GRID = []
+
+    for y in range(min_y, max_y + 1):
+        row = []
+
+        for x in range(min_x, max_x + 1):
+            row.append(GRID[y][x])
+
+        NEW_GRID.append(row)
+
+    GRID = NEW_GRID
+
+    # Update word coordinates
+    for word in PLACED_WORDS:
+        PLACED_WORDS[word]["x"] -= min_x
+        PLACED_WORDS[word]["y"] -= min_y
 
 
 def number_word():
@@ -287,8 +330,8 @@ def main():
     lines_selected.sort(key=_sort_list, reverse=True)
     place_words(lines_selected)
     display_grid()
-    print(find_intersections("PYTHON", "INTEGER"))
-
+    trim_grid()
+    display_grid()
 
 if __name__ == "__main__":
     main()
