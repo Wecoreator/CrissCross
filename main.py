@@ -15,7 +15,17 @@ def welcome():
     return word_file
 
 def main():
-    grid = create_grid(25, 25)
+    grid = create_grid(1000, 1000)
+
+    # Dictionary containing all successfully placed words.
+    # Each key is a word, and it's value is another dict:
+    # x: starting x cord of the word
+    # y: starting y cord of the word
+    # horizontal: True for across, false for down
+    # clue: randomly selected clue
+    # number: crossword clue number displayed for clue/tip
+    #
+    # The dictionary allows direct access to each words position, orientation and clue.
     placed_words = {}
 
     word_file = welcome()
