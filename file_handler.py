@@ -71,11 +71,24 @@ def get_number(item):
     return data["number"]
 
 
+
 def export_puzzle(grid, placed_words):
     with open("puzzle.txt", "w", encoding="utf-8") as file:
         file.write(grid_to_string(grid))
-        for word, data in sorted(placed_words.items(), key=get_number):
-            file.write(f"{data["number"]}: {data["clue"]}\n")
+
+        sorted_words = sorted(placed_words.items(), key=get_number)
+
+        file.write("\nACROSS\n")
+
+        for word, data in sorted_words:
+            if data["horizontal"]:
+                file.write("%d: %s\n" % (data["number"], data["clue"]))
+
+        file.write("\nDOWN\n")
+
+        for word, data in sorted_words:
+            if not data["horizontal"]:
+                file.write("%d: %s\n" % (data["number"], data["clue"]))
 
 def export_solution(grid):
     with open("solution.txt", "w", encoding="utf-8") as file:
