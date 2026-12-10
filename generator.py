@@ -23,6 +23,8 @@ def _sort_list(dic):
 def find_placement(grid, placed_words, word):
     for placed_word in placed_words:
         intersections = find_intersections(placed_word, word)
+
+        # randomly shuffles a list
         random.shuffle(intersections)
 
         for intersect_pos, intersect_target_pos in intersections:

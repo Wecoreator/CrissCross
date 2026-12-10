@@ -95,7 +95,6 @@ def hide_words(grid, placed_words):
         x = data["x"]
         y = data["y"]
         number = data["number"]
-        #zfill places 0 before 0-9 to occupy 2 spaces
-        grid[y][x] = str(number).zfill(2)
-
+        #replacement for zfill
+        grid[y][x] = "%02d" % number
 

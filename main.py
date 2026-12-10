@@ -1,17 +1,10 @@
-import os.path
-
 from generator import select_clues, _sort_list, place_words, number_words
 from grid import create_grid, trim_grid, hide_words, grid_to_string
 from file_handler import read_file, export_solution, export_puzzle
 
 def welcome():
     print("Welcome to CrissCross!")
-    #TODO: word_file = input("Please enter the words file as txt: ")
-    word_file = "words.txt"
-
-    if not os.path.isfile(word_file):
-        print(f"The input {word_file} is not a file")
-        exit(-1)
+    word_file = input("Please enter the words file as txt: ")
     return word_file
 
 def main():
@@ -33,10 +26,13 @@ def main():
     try:
         lines = read_file(word_file, len(grid[0]))
     except ValueError as error:
-        print(f"Invalid input: {error}")
+        print("Invalid input:", error)
+        return
+    except FileNotFoundError:
+        print("The input file %s was not found" % word_file)
         return
     except OSError as error:
-        print(f"Could not read file: {error}")
+        print("Could not read file:", error)
         return
 
     lines_selected = select_clues(lines)
